@@ -31,15 +31,15 @@ def grav_accel(pos1, pos2, mass2):
     return n.sum(u * mass2 * G / sq_dist, axis=0, keepdims=True)
     
 
-point1 = Particle("1", 1, 100, 0, 0, -n.sqrt(100 * G / 30), 0)
+point1 = Particle("1", 1, 1000, 0, 0, -0.5 * n.sqrt(1000 * G / 20), n.sqrt(3) * 0.5 * n.sqrt(1000 * G / 20))
 screen_pos = cast_position(point1.pos, screen, p_p_m)
 game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point2 = Particle("2", 1, 100, 20, 0, 0, -10)
+point2 = Particle("2", 1, 1000, 20, 0, -0.5 * n.sqrt(1000 * G / 20), -n.sqrt(3) * 0.5 * n.sqrt(1000 * G / 20))
 screen_pos = cast_position(point2.pos, screen, p_p_m)
 game_pos_2 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point3 = Particle("3", 1, 100, 10, 10 * n.sqrt(3))#, 0, -10)
+point3 = Particle("3", 1, 1000, 10, 10 * n.sqrt(3), n.sqrt(1000 * G / 20), 0)
 screen_pos = cast_position(point3.pos, screen, p_p_m)
 game_pos_3 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
