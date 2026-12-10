@@ -9,7 +9,7 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 
-p_p_m = 1280 / 200
+p_p_m = 720 / 300
 
 G = 6.67430
 M = 1000
@@ -31,17 +31,23 @@ def grav_accel(pos1, pos2, mass2):
     return n.sum(u * mass2 * G / sq_dist, axis=0, keepdims=True)
     
 
-point1 = Particle("1", 1, 1000, 0, 0, -0.5 * n.sqrt(1000 * G / 20), n.sqrt(3) * 0.5 * n.sqrt(1000 * G / 20))
-screen_pos = cast_position(point1.pos, screen, p_p_m)
-game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point2 = Particle("2", 1, 1000, 20, 0, -0.5 * n.sqrt(1000 * G / 20), -n.sqrt(3) * 0.5 * n.sqrt(1000 * G / 20))
+
+point2 = Particle("2", 1, 100, 100, 0, 0, n.sqrt(G * 10000 / 100))
 screen_pos = cast_position(point2.pos, screen, p_p_m)
 game_pos_2 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point3 = Particle("3", 1, 1000, 10, 10 * n.sqrt(3), n.sqrt(1000 * G / 20), 0)
+vec = n.array([n.sqrt(G * point2.mass / 10), n.sqrt(G * 10000 / 100)])
+u = vec / n.sqrt(n.sum(n.square(vec)))
+v3 = u * n.sqrt(G * 10000 / 100)
+point3 = Particle("3", 1, 10, 100, 10, v3[0], v3[1])
 screen_pos = cast_position(point3.pos, screen, p_p_m)
 game_pos_3 = pygame.Vector2(screen_pos[0], screen_pos[1])
+
+v1 = -(point2.momentum + point3.momentum) / 10000
+point1 = Particle("1", 1, 10000, 0, 0, v1[0], v1[1])
+screen_pos = cast_position(point1.pos, screen, p_p_m)
+game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
 while running:
     # Check if the x button is clicked
