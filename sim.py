@@ -52,15 +52,19 @@ while running:
     slopes = RK4_predictors(
         0,
         dt,
-        n.vstack([point1.vel, point1.pos]),
+        n.vstack([point1.vel, point2.vel, point1.pos, point2.pos]),
         [
-            lambda t, ys: grav_accel(ys[1, :], n.array([0, 0]), point2.mass),
-            lambda t, ys: ys[0, :]
+            lambda t, ys: grav_accel(ys[2, :], ys[3, :], point2.mass),
+            lambda t, ys: grav_accel(ys[3, :], ys[2, :], point1.mass),
+            lambda t, ys: ys[0, :],
+            lambda t, ys: ys[1, :],
         ]
     )
     
-    point1.pos = point1.pos + dt * slopes[1, :]
+    point1.pos = point1.pos + dt * slopes[2, :]
+    point2.pos = point2.pos + dt * slopes[3, :]
     point1.vel = point1.vel + dt * slopes[0, :]
+    point2.vel = point2.vel + dt * slopes[1, :]
 
     screen_pos = cast_position(point1.pos, screen, p_p_m)
     game_pos_1.x = screen_pos[0]
