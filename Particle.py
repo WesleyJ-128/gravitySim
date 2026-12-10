@@ -6,7 +6,7 @@ class Particle:
         self.radius = r
         self.mass = float(mass)
         self.state = n.array([[float(x), float(y)], [float(vx), float(vy)]])
-        self.momentum = self.state[0, :] * self.state[1, :]
+        self.momentum = self.mass * self.state[1, :]
 
     @property
     def pos(self):
