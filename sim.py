@@ -25,18 +25,23 @@ def cast_position(pos, screen: pygame.Surface, pixels_per_meter):
 
 def grav_accel(pos1, pos2, mass2):
     delta = pos2 - pos1
-    sq_dist = n.sum(n.square(delta))
+    sq_dist = n.sum(n.square(delta), axis=1, keepdims=True)
     dist = n.sqrt(sq_dist)
     u = delta / dist
-    return u * mass2 * G / sq_dist
+    return n.sum(u * mass2 * G / sq_dist, axis=0, keepdims=True)
+    
 
-point1 = Particle("1", 1, 10, 20, 0, 3, n.sqrt(100 * G / 20))
+point1 = Particle("1", 1, 100, 0, 0, -n.sqrt(100 * G / 30), 0)
 screen_pos = cast_position(point1.pos, screen, p_p_m)
 game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point2 = Particle("2", 1, 100, 0, 0, 0, 0)
+point2 = Particle("2", 1, 100, 20, 0, 0, -10)
 screen_pos = cast_position(point2.pos, screen, p_p_m)
 game_pos_2 = pygame.Vector2(screen_pos[0], screen_pos[1])
+
+point3 = Particle("3", 1, 100, 10, 10 * n.sqrt(3))#, 0, -10)
+screen_pos = cast_position(point3.pos, screen, p_p_m)
+game_pos_3 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
 while running:
     # Check if the x button is clicked
@@ -48,23 +53,28 @@ while running:
 
     pygame.draw.circle(screen, "red", game_pos_1, point1.radius * p_p_m)
     pygame.draw.circle(screen, "blue", game_pos_2, point2.radius * p_p_m)
+    pygame.draw.circle(screen, "green", game_pos_3, point3.radius * p_p_m)
 
     slopes = RK4_predictors(
         0,
         dt,
-        n.vstack([point1.vel, point2.vel, point1.pos, point2.pos]),
+        n.vstack([point1.vel, point2.vel, point3.vel, point1.pos, point2.pos, point3.pos]),
         [
-            lambda t, ys: grav_accel(ys[2, :], ys[3, :], point2.mass),
-            lambda t, ys: grav_accel(ys[3, :], ys[2, :], point1.mass),
+            lambda t, ys: grav_accel(ys[3, :], n.vstack([ys[4, :], ys[5, :]]), n.vstack([point2.mass, point3.mass])),
+            lambda t, ys: grav_accel(ys[4, :], n.vstack([ys[3, :], ys[5, :]]), n.vstack([point1.mass, point3.mass])),
+            lambda t, ys: grav_accel(ys[5, :], n.vstack([ys[3, :], ys[4, :]]), n.vstack([point1.mass, point2.mass])),
             lambda t, ys: ys[0, :],
             lambda t, ys: ys[1, :],
+            lambda t, ys: ys[2, :],
         ]
     )
     
-    point1.pos = point1.pos + dt * slopes[2, :]
-    point2.pos = point2.pos + dt * slopes[3, :]
+    point1.pos = point1.pos + dt * slopes[3, :]
+    point2.pos = point2.pos + dt * slopes[4, :]
+    point3.pos = point3.pos + dt * slopes[5, :]
     point1.vel = point1.vel + dt * slopes[0, :]
     point2.vel = point2.vel + dt * slopes[1, :]
+    point3.vel = point3.vel + dt * slopes[2, :]
 
     screen_pos = cast_position(point1.pos, screen, p_p_m)
     game_pos_1.x = screen_pos[0]
@@ -73,6 +83,10 @@ while running:
     screen_pos = cast_position(point2.pos, screen, p_p_m)
     game_pos_2.x = screen_pos[0]
     game_pos_2.y = screen_pos[1]
+
+    screen_pos = cast_position(point3.pos, screen, p_p_m)
+    game_pos_3.x = screen_pos[0]
+    game_pos_3.y = screen_pos[1]
 
 
     dt = clock.tick() / 1000
