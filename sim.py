@@ -8,7 +8,7 @@ clock = pygame.time.Clock()
 running = True
 dt = 0
 
-p_p_m = 1280 / 1000
+p_p_m = 1280 / 200
 
 G = 6.67430
 M = 1000
@@ -23,11 +23,11 @@ def cast_position(pos, screen: pygame.Surface, pixels_per_meter):
     return [scr_pos[0], scr_pos[1]]
 
 point1 = Particle("1", 1, 10, 20, 0)#, 0, n.sqrt(10 * G / 20))
-screen_pos = cast_position(point1.state[0, :], screen, p_p_m)
+screen_pos = cast_position(point1.pos, screen, p_p_m)
 game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
 point2 = Particle("2", 1, 10, 0, 0, 0, 1)
-screen_pos = cast_position(point2.state[0, :], screen, p_p_m)
+screen_pos = cast_position(point2.pos, screen, p_p_m)
 game_pos_2 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
 while running:
@@ -41,7 +41,7 @@ while running:
     pygame.draw.circle(screen, "red", game_pos_1, point1.radius * p_p_m)
     pygame.draw.circle(screen, "blue", game_pos_2, point2.radius * p_p_m)
 
-    delta = point1.state[0, :] - point2.state[0, :]
+    delta = point1.pos - point2.pos
     sq_dist = n.sum(n.square(delta))
     dist = n.sqrt(sq_dist)
     u = delta / dist
@@ -51,11 +51,11 @@ while running:
     point1.update(-force, dt)
     point2.update(force, dt)
 
-    screen_pos = cast_position(point1.state[0, :], screen, p_p_m)
+    screen_pos = cast_position(point1.pos, screen, p_p_m)
     game_pos_1.x = screen_pos[0]
     game_pos_1.y = screen_pos[1]
 
-    screen_pos = cast_position(point2.state[0, :], screen, p_p_m)
+    screen_pos = cast_position(point2.pos, screen, p_p_m)
     game_pos_2.x = screen_pos[0]
     game_pos_2.y = screen_pos[1]
 
