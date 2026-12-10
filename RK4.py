@@ -1,13 +1,13 @@
 import numpy as n
 
-def RK4_predictors(x1, x2, y: n.ndarray, dydx: list[function]):
+def RK4_predictors(x1, x2, y: n.ndarray, dydx):
     n_eq = len(dydx)
     h = x2 - x1
     half_h = 0.5 * h
-    k1 = n.zeros([1, n_eq])
-    k2 = n.zeros([1, n_eq])
-    k3 = n.zeros([1, n_eq])
-    k4 = n.zeros([1, n_eq])
+    k1 = n.zeros([n_eq, 2])
+    k2 = n.zeros([n_eq, 2])
+    k3 = n.zeros([n_eq, 2])
+    k4 = n.zeros([n_eq, 2])
     for i in range(n_eq):
         k1[i] = dydx[i](x1, y)
     for i in range(n_eq):

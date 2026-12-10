@@ -1,5 +1,6 @@
 import numpy as n
 from Particle import Particle
+from RK4 import RK4_predictors
 import pygame
 
 pygame.init()
@@ -22,11 +23,18 @@ def cast_position(pos, screen: pygame.Surface, pixels_per_meter):
     scr_pos = scr_pos + center
     return [scr_pos[0], scr_pos[1]]
 
-point1 = Particle("1", 1, 10, 20, 0)#, 0, n.sqrt(10 * G / 20))
+def grav_accel(pos1, pos2, mass2):
+    delta = pos2 - pos1
+    sq_dist = n.sum(n.square(delta))
+    dist = n.sqrt(sq_dist)
+    u = delta / dist
+    return u * mass2 * G / sq_dist
+
+point1 = Particle("1", 1, 10, 20, 0, 3, n.sqrt(100 * G / 20))
 screen_pos = cast_position(point1.pos, screen, p_p_m)
 game_pos_1 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
-point2 = Particle("2", 1, 10, 0, 0, 0, 1)
+point2 = Particle("2", 1, 100, 0, 0, 0, 0)
 screen_pos = cast_position(point2.pos, screen, p_p_m)
 game_pos_2 = pygame.Vector2(screen_pos[0], screen_pos[1])
 
@@ -41,15 +49,18 @@ while running:
     pygame.draw.circle(screen, "red", game_pos_1, point1.radius * p_p_m)
     pygame.draw.circle(screen, "blue", game_pos_2, point2.radius * p_p_m)
 
-    delta = point1.pos - point2.pos
-    sq_dist = n.sum(n.square(delta))
-    dist = n.sqrt(sq_dist)
-    u = delta / dist
-    magnitude = point1.mass * point2.mass * G / sq_dist
-    force = u * magnitude
+    slopes = RK4_predictors(
+        0,
+        dt,
+        n.vstack([point1.vel, point1.pos]),
+        [
+            lambda t, ys: grav_accel(ys[1, :], n.array([0, 0]), point2.mass),
+            lambda t, ys: ys[0, :]
+        ]
+    )
     
-    point1.update(-force, dt)
-    point2.update(force, dt)
+    point1.pos = point1.pos + dt * slopes[1, :]
+    point1.vel = point1.vel + dt * slopes[0, :]
 
     screen_pos = cast_position(point1.pos, screen, p_p_m)
     game_pos_1.x = screen_pos[0]
