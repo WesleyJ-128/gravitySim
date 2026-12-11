@@ -1,6 +1,6 @@
 import numpy as n
 from Particle import Particle
-from RK4 import RK4_predictors
+from RK4 import RK4_predictors, RK375_predictors
 import pygame
 
 pygame.init()
@@ -61,7 +61,7 @@ while running:
     pygame.draw.circle(screen, "blue", game_pos_2, point2.radius * p_p_m)
     pygame.draw.circle(screen, "green", game_pos_3, point3.radius * p_p_m)
 
-    slopes = RK4_predictors(
+    slopes = RK375_predictors(
         0,
         dt,
         n.vstack([point1.vel, point2.vel, point3.vel, point1.pos, point2.pos, point3.pos]),
